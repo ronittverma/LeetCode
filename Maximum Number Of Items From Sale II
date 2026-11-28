@@ -1,0 +1,58 @@
+
+import java.util.*;
+
+class Solution {
+    public int maximumSaleItems(int[][] items, int budget) {
+        int n = items.length;
+        int maxFactor = 0;
+        long minPrice = Long.MAX_VALUE;
+
+        for (int[] item : items) {
+            maxFactor = Math.max(maxFactor, item[0]);
+            minPrice = Math.min(minPrice, item[1]);
+        }
+
+        int[] freq = new int[maxFactor + 1];
+
+        for (int[] item : items) {
+            freq[item[0]]++;
+        }
+
+        int[] total = new int[maxFactor + 1];
+
+        for (int i = 1; i <= maxFactor; i++) {
+            for (int j = i; j <= maxFactor; j += i) {
+                total[i] += freq[j];
+            }
+        }
+
+        TreeMap<Integer, Long> bonus = new TreeMap<>();
+
+        for (int[] item : items) {
+            int factor = item[0];
+            int price = item[1];
+            int gifts = total[factor] - 1;
+
+            if (gifts > 0 && price < 2 * minPrice) {
+                bonus.merge(price, (long) gifts, Long::sum);
+            }
+        }
+
+        long remaining = budget;
+        long ans = 0;
+
+        for (Map.Entry<Integer, Long> entry : bonus.entrySet()) {
+            long price = entry.getKey();
+            long count = entry.getValue();
+
+            long take = Math.min(count, remaining / price);
+
+            ans += 2 * take;
+            remaining -= take * price;
+        }
+
+        ans += remaining / minPrice;
+
+        return (int) ans;
+    }
+}
